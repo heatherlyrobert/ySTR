@@ -247,33 +247,33 @@ ystrldecode         (char *a_src, int a_max)
    return 0;
 }
 
-char
-strl__leet         (char a_dir, char *a_src, int a_max)
-{
-   int         i           =    0;
-   char       *p           = NULL;
-   char        c           =  '-';
-   for (i = 0; i < a_max; ++i) {
-      c = a_src [i];
-      if (c == '\0')  break;
-      if      ((p = strchr (YSTR_LOWER, c)) != NULL) {
-         if (a_dir == '>')  a_src [i] = YSTR_LEET  [p - YSTR_LOWER];
-         else               a_src [i] = YSTR_UPPER [p - YSTR_LOWER];
-      }
-      else if ((p = strchr (YSTR_LEET , c)) != NULL) {
-         if (a_dir == '>')  a_src [i] = YSTR_UPPER [p - YSTR_LEET ];
-         else               a_src [i] = YSTR_LOWER [p - YSTR_LEET ];
-      }
-      else if ((p = strchr (YSTR_UPPER, c)) != NULL) {
-         if (a_dir == '>')  a_src [i] = YSTR_LOWER [p - YSTR_UPPER];
-         else               a_src [i] = YSTR_LEET  [p - YSTR_UPPER];
-      }
-   }
-   return 0;
-}
+/*> char                                                                              <* 
+ *> strl__leet         (char a_dir, char *a_src, int a_max)                           <* 
+ *> {                                                                                 <* 
+ *>    int         i           =    0;                                                <* 
+ *>    char       *p           = NULL;                                                <* 
+ *>    char        c           =  '-';                                                <* 
+ *>    for (i = 0; i < a_max; ++i) {                                                  <* 
+ *>       c = a_src [i];                                                              <* 
+ *>       if (c == '\0')  break;                                                      <* 
+ *>       if      ((p = strchr (YSTR_LOWER, c)) != NULL) {                            <* 
+ *>          if (a_dir == '>')  a_src [i] = YSTR_LEET  [p - YSTR_LOWER];              <* 
+ *>          else               a_src [i] = YSTR_UPPER [p - YSTR_LOWER];              <* 
+ *>       }                                                                           <* 
+ *>       else if ((p = strchr (YSTR_LEET , c)) != NULL) {                            <* 
+ *>          if (a_dir == '>')  a_src [i] = YSTR_UPPER [p - YSTR_LEET ];              <* 
+ *>          else               a_src [i] = YSTR_LOWER [p - YSTR_LEET ];              <* 
+ *>       }                                                                           <* 
+ *>       else if ((p = strchr (YSTR_UPPER, c)) != NULL) {                            <* 
+ *>          if (a_dir == '>')  a_src [i] = YSTR_LOWER [p - YSTR_UPPER];              <* 
+ *>          else               a_src [i] = YSTR_LEET  [p - YSTR_UPPER];              <* 
+ *>       }                                                                           <* 
+ *>    }                                                                              <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
-char ystrl2leet (char *a_src, int a_max) { return strl__leet ('>', a_src, a_max); }
-char ystrl4leet (char *a_src, int a_max) { return strl__leet ('<', a_src, a_max); }
+/*> char ystrl2leet (char *a_src, int a_max) { return strl__leet ('>', a_src, a_max); }   <*/
+/*> char ystrl4leet (char *a_src, int a_max) { return strl__leet ('<', a_src, a_max); }   <*/
 
 char         /*--> reverse delayed characters ------------[ ------ [ ------ ]-*/
 ystrlundelay        (char *a_src, int a_max)

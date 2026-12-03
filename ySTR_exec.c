@@ -605,268 +605,268 @@ ystrlimport              (int a_line, char *a_recd, int *a_len)
 /*====================------------------------------------====================*/
 static void      o___DATES___________________o (void) {;}
 
-char
-ystrl_age                (long a_now, long a_epoch, char a_fmt, char r_age [LEN_SHORT], char *r_flag)
-{  /*---(notes)--------------------------*/
-   /*
-    *  age is almost always more important to me than date, and
-    *  quicker for me to interpret.  it also only needs three chars.
-    *  if i keep to one way of presenting, it is even easier, for me.
-    *  build-once, use-often.
-    *
-    *  -  = normal lower case units (also 'n' type)
-    *  u  = upper case for large units
-    *  N  = fill spaces with '·'
-    *  U  = both u and N options
-    */
-   /*---(locals)-------------------------*/
-   char        rce         =  -10;
-   long        x_age       =    0;
-   char        x_unit      =  '-';
-   /*---(default)------------------------*/
-   if (r_age  != NULL)  strcpy (r_age, "  ·");
-   if (r_flag != NULL)  *r_flag = '?';
-   /*---(defense)------------------------*/
-   --rce;  if (r_age == NULL)  return rce;
-   /*---(weird epoch)--------------------*/
-   --rce;  if (a_epoch <= 0) {
-      strcpy (r_age, "#/n");  /* n = negative/zero */
-      return rce;
-   }
-   /*---(time difference)----------------*/
-   x_age = a_now - a_epoch;
-   --rce;  if (x_age < 0) {
-      strcpy (r_age, "#/f");  /* f = future epoch  */
-      return rce;
-   }
-   /*---(figure age)---------------------*/
-   x_unit = 's';
-   if (x_age == 0) {
-      strcpy (r_age, " <s");
-      if (r_flag != NULL)  *r_flag = 'Ï';
-      return 0;
-   }
-   --rce;  if (x_age >= 60) {
-      x_age /= 60; x_unit = 'm';
-      if (x_age >= 60) {
-         x_age /= 60; x_unit = 'h';
-         if (x_age >= 24) {
-            x_age /= 24; x_unit = 'd';
-            if (x_age >= 30) {                /* months avg 30 days, close ;) */
-               x_age /= 30; x_unit = 'o';
-               if (x_age >= 12) {
-                  x_age /= 12; x_unit = 'y';
-                  if (x_age >= 100) {
-                     x_age /= 100; x_unit = 'c';
-                     if (x_age >= 100) {
-                        strcpy (r_age, "#/h");  /* huge date 100+ centuries */
-                        return rce;
-                     }
-                  }
-               }
-            }
-         }
-      }
-   }
-   /*---(save recent)--------------------*/
-   if (r_flag != NULL) {
-      if      (strchr ("sm", x_unit) != NULL)  *r_flag = 'Ï';
-      else if (strchr ("h" , x_unit) != NULL)  *r_flag = ' ';
-      else if (strchr ("d" , x_unit) != NULL)  *r_flag = '´';
-      else                                     *r_flag = '·';
-   }
-   /*---(adjust for format)--------------*/
-   if (a_fmt != 0 && strchr ("uU", a_fmt) != NULL) {
-      switch (x_unit) {
-      case 'o' :  x_unit = 'M';  break;
-      case 'y' :  x_unit = 'Y';  break;
-      case 'c' :  x_unit = 'C';  break;
-      }
-   }
-   /*---(save-back)----------------------*/
-   sprintf (r_age, "%2d%c", x_age, x_unit);
-   /*---(check for fill)-----------------*/
-   if (a_fmt != 0 && strchr ("NU", a_fmt) != NULL) {
-      if (r_age [0] == ' ')  r_age [0] = '·';
-   }
-   /*---(complete)-----------------------*/
-   return 0;
-}
+/*> char                                                                                                    <* 
+ *> ystrl_age                (long a_now, long a_epoch, char a_fmt, char r_age [LEN_SHORT], char *r_flag)   <* 
+ *> {  /+---(notes)--------------------------+/                                                             <* 
+ *>    /+                                                                                                   <* 
+ *>     *  age is almost always more important to me than date, and                                         <* 
+ *>     *  quicker for me to interpret.  it also only needs three chars.                                    <* 
+ *>     *  if i keep to one way of presenting, it is even easier, for me.                                   <* 
+ *>     *  build-once, use-often.                                                                           <* 
+ *>     *                                                                                                   <* 
+ *>     *  -  = normal lower case units (also 'n' type)                                                     <* 
+ *>     *  u  = upper case for large units                                                                  <* 
+ *>     *  N  = fill spaces with '·'                                                                        <* 
+ *>     *  U  = both u and N options                                                                        <* 
+ *>     +/                                                                                                  <* 
+ *>    /+---(locals)-------------------------+/                                                             <* 
+ *>    char        rce         =  -10;                                                                      <* 
+ *>    long        x_age       =    0;                                                                      <* 
+ *>    char        x_unit      =  '-';                                                                      <* 
+ *>    /+---(default)------------------------+/                                                             <* 
+ *>    if (r_age  != NULL)  strcpy (r_age, "  ·");                                                          <* 
+ *>    if (r_flag != NULL)  *r_flag = '?';                                                                  <* 
+ *>    /+---(defense)------------------------+/                                                             <* 
+ *>    --rce;  if (r_age == NULL)  return rce;                                                              <* 
+ *>    /+---(weird epoch)--------------------+/                                                             <* 
+ *>    --rce;  if (a_epoch <= 0) {                                                                          <* 
+ *>       strcpy (r_age, "#/n");  /+ n = negative/zero +/                                                   <* 
+ *>       return rce;                                                                                       <* 
+ *>    }                                                                                                    <* 
+ *>    /+---(time difference)----------------+/                                                             <* 
+ *>    x_age = a_now - a_epoch;                                                                             <* 
+ *>    --rce;  if (x_age < 0) {                                                                             <* 
+ *>       strcpy (r_age, "#/f");  /+ f = future epoch  +/                                                   <* 
+ *>       return rce;                                                                                       <* 
+ *>    }                                                                                                    <* 
+ *>    /+---(figure age)---------------------+/                                                             <* 
+ *>    x_unit = 's';                                                                                        <* 
+ *>    if (x_age == 0) {                                                                                    <* 
+ *>       strcpy (r_age, " <s");                                                                            <* 
+ *>       if (r_flag != NULL)  *r_flag = 'Ï';                                                               <* 
+ *>       return 0;                                                                                         <* 
+ *>    }                                                                                                    <* 
+ *>    --rce;  if (x_age >= 60) {                                                                           <* 
+ *>       x_age /= 60; x_unit = 'm';                                                                        <* 
+ *>       if (x_age >= 60) {                                                                                <* 
+ *>          x_age /= 60; x_unit = 'h';                                                                     <* 
+ *>          if (x_age >= 24) {                                                                             <* 
+ *>             x_age /= 24; x_unit = 'd';                                                                  <* 
+ *>             if (x_age >= 30) {                /+ months avg 30 days, close ;) +/                        <* 
+ *>                x_age /= 30; x_unit = 'o';                                                               <* 
+ *>                if (x_age >= 12) {                                                                       <* 
+ *>                   x_age /= 12; x_unit = 'y';                                                            <* 
+ *>                   if (x_age >= 100) {                                                                   <* 
+ *>                      x_age /= 100; x_unit = 'c';                                                        <* 
+ *>                      if (x_age >= 100) {                                                                <* 
+ *>                         strcpy (r_age, "#/h");  /+ huge date 100+ centuries +/                          <* 
+ *>                         return rce;                                                                     <* 
+ *>                      }                                                                                  <* 
+ *>                   }                                                                                     <* 
+ *>                }                                                                                        <* 
+ *>             }                                                                                           <* 
+ *>          }                                                                                              <* 
+ *>       }                                                                                                 <* 
+ *>    }                                                                                                    <* 
+ *>    /+---(save recent)--------------------+/                                                             <* 
+ *>    if (r_flag != NULL) {                                                                                <* 
+ *>       if      (strchr ("sm", x_unit) != NULL)  *r_flag = 'Ï';                                           <* 
+ *>       else if (strchr ("h" , x_unit) != NULL)  *r_flag = ' ';                                           <* 
+ *>       else if (strchr ("d" , x_unit) != NULL)  *r_flag = '´';                                           <* 
+ *>       else                                     *r_flag = '·';                                           <* 
+ *>    }                                                                                                    <* 
+ *>    /+---(adjust for format)--------------+/                                                             <* 
+ *>    if (a_fmt != 0 && strchr ("uU", a_fmt) != NULL) {                                                    <* 
+ *>       switch (x_unit) {                                                                                 <* 
+ *>       case 'o' :  x_unit = 'M';  break;                                                                 <* 
+ *>       case 'y' :  x_unit = 'Y';  break;                                                                 <* 
+ *>       case 'c' :  x_unit = 'C';  break;                                                                 <* 
+ *>       }                                                                                                 <* 
+ *>    }                                                                                                    <* 
+ *>    /+---(save-back)----------------------+/                                                             <* 
+ *>    sprintf (r_age, "%2d%c", x_age, x_unit);                                                             <* 
+ *>    /+---(check for fill)-----------------+/                                                             <* 
+ *>    if (a_fmt != 0 && strchr ("NU", a_fmt) != NULL) {                                                    <* 
+ *>       if (r_age [0] == ' ')  r_age [0] = '·';                                                           <* 
+ *>    }                                                                                                    <* 
+ *>    /+---(complete)-----------------------+/                                                             <* 
+ *>    return 0;                                                                                            <* 
+ *> }                                                                                                       <*/
 
-char
-ystrldur                (long a_dur, char a_fmt, char r_age [LEN_SHORT])
-{
-   return ystrl_age (a_dur + 1, 1, a_fmt, r_age, NULL);
-}
+/*> char                                                                              <* 
+ *> ystrldur                (long a_dur, char a_fmt, char r_age [LEN_SHORT])          <* 
+ *> {                                                                                 <* 
+ *>    return ystrl_age (a_dur + 1, 1, a_fmt, r_age, NULL);                           <* 
+ *> }                                                                                 <*/
 
-char
-ystrlage                (long a_epoch, char a_fmt, char r_age [LEN_SHORT], char *r_flag)
-{
-   return ystrl_age (time (NULL), a_epoch, a_fmt, r_age, r_flag);
-}
+/*> char                                                                                       <* 
+ *> ystrlage                (long a_epoch, char a_fmt, char r_age [LEN_SHORT], char *r_flag)   <* 
+ *> {                                                                                          <* 
+ *>    return ystrl_age (time (NULL), a_epoch, a_fmt, r_age, r_flag);                          <* 
+ *> }                                                                                          <*/
 
-char
-ystrlager               (long a_now, long a_epoch, char a_fmt, char r_age [LEN_SHORT])
-{
-   return ystrl_age (a_now, a_epoch, a_fmt, r_age, NULL);
-}
+/*> char                                                                                     <* 
+ *> ystrlager               (long a_now, long a_epoch, char a_fmt, char r_age [LEN_SHORT])   <* 
+ *> {                                                                                        <* 
+ *>    return ystrl_age (a_now, a_epoch, a_fmt, r_age, NULL);                                <* 
+ *> }                                                                                        <*/
 
-char
-ystrlunage              (char a_age [LEN_SHORT], int *r_secs)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        x_age       [LEN_SHORT] = "";
-   int         l           =    0;
-   char        x_unit      =  '-';
-   int         x_multi     =    0;
-   int         x_num       =    0;
-   if (r_secs != NULL)  *r_secs = 0;
-   --rce;  if (a_age == NULL)  return rce;
-   ystrlcpy (x_age, a_age, LEN_SHORT);
-   l = strlen (x_age);
-   --rce;  if (l  < 2)         return rce;
-   --rce;  if (l  > 3)         return rce;
-   x_unit = x_age [l - 1];
-   --rce;  switch (x_unit) {
-   case  's' : x_multi = 1;                         break;
-   case  'm' : x_multi = 60;                        break;
-   case  'h' : x_multi = 60 * 60;                   break;
-   case  'd' : x_multi = 60 * 60 * 24;              break;
-   case  'o' : x_multi = 60 * 60 * 24 * 30;         break;
-   case  'y' : x_multi = 60 * 60 * 24 * 365;        break;
-   case  'c' : x_multi = 60 * 60 * 24 * 365 * 100;  break;
-   default   : return rce;
-   }
-   x_age [l - 1] = '\0';
-   if      (l == 2 && x_age [0] == '<')  x_num = 0;
-   else if (l == 3 && x_age [1] == '<')  x_num = 0;
-   else                                  x_num = atoi (x_age);
-   --rce;  if (x_num == 0 && strcmp (x_age, "0") != 0)  return rce;
-   x_num *= x_multi;
-   if (r_secs != NULL)  *r_secs = x_num;
-   return 0;
-}
+/*> char                                                                              <* 
+ *> ystrlunage              (char a_age [LEN_SHORT], int *r_secs)                     <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    char        rce         =  -10;                                                <* 
+ *>    char        x_age       [LEN_SHORT] = "";                                      <* 
+ *>    int         l           =    0;                                                <* 
+ *>    char        x_unit      =  '-';                                                <* 
+ *>    int         x_multi     =    0;                                                <* 
+ *>    int         x_num       =    0;                                                <* 
+ *>    if (r_secs != NULL)  *r_secs = 0;                                              <* 
+ *>    --rce;  if (a_age == NULL)  return rce;                                        <* 
+ *>    ystrlcpy (x_age, a_age, LEN_SHORT);                                            <* 
+ *>    l = strlen (x_age);                                                            <* 
+ *>    --rce;  if (l  < 2)         return rce;                                        <* 
+ *>    --rce;  if (l  > 3)         return rce;                                        <* 
+ *>    x_unit = x_age [l - 1];                                                        <* 
+ *>    --rce;  switch (x_unit) {                                                      <* 
+ *>    case  's' : x_multi = 1;                         break;                        <* 
+ *>    case  'm' : x_multi = 60;                        break;                        <* 
+ *>    case  'h' : x_multi = 60 * 60;                   break;                        <* 
+ *>    case  'd' : x_multi = 60 * 60 * 24;              break;                        <* 
+ *>    case  'o' : x_multi = 60 * 60 * 24 * 30;         break;                        <* 
+ *>    case  'y' : x_multi = 60 * 60 * 24 * 365;        break;                        <* 
+ *>    case  'c' : x_multi = 60 * 60 * 24 * 365 * 100;  break;                        <* 
+ *>    default   : return rce;                                                        <* 
+ *>    }                                                                              <* 
+ *>    x_age [l - 1] = '\0';                                                          <* 
+ *>    if      (l == 2 && x_age [0] == '<')  x_num = 0;                               <* 
+ *>    else if (l == 3 && x_age [1] == '<')  x_num = 0;                               <* 
+ *>    else                                  x_num = atoi (x_age);                    <* 
+ *>    --rce;  if (x_num == 0 && strcmp (x_age, "0") != 0)  return rce;               <* 
+ *>    x_num *= x_multi;                                                              <* 
+ *>    if (r_secs != NULL)  *r_secs = x_num;                                          <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
-char
-ystr_size                (llong a_bytes, char a_base, char a_fmt, char a_size [LEN_SHORT])
-{  /*---(notes)--------------------------*/
-   /*
-    *  scaled sizes are almost always more important to me than single unit.
-    *  quicker for me to interpret.  it also only needs three chars.
-    *  if i keep to one way of presenting, it is even easier, for me.
-    *  build-once, use-often.
-    *
-    *  -  = normal lower case units (also 'n' type)
-    *  u  = upper case for large units
-    *  N  = fill spaces with '·'
-    *  U  = both u and N options
-    *  t  = shows less than 1,000 numbers (rather than <k)
-    *  T  = t plus U and N
-    *
-    */
-   /*---(locals)-------------------------*/
-   char        rce         =  -10;
-   llong       x_size      =    0;
-   char        x_unit      =  '-';
-   int         x_mult      = 1000;
-   /*---(default)------------------------*/
-   if (a_bytes != NULL)  strcpy (a_size, "   ·");
-   /*---(defense)------------------------*/
-   --rce;  if (a_size == NULL)  return rce;
-   /*---(weird epoch)--------------------*/
-   --rce;  if (a_bytes <  0) {
-      strcpy (a_size, "#/ne");  /* n = negative/zero */
-      return rce;
-   }
-   x_size  = a_bytes;
-   /*---(check trival size)--------------*/
-   if (a_base = 'b')  x_mult = 1024;
-   x_unit  = '´';
-   if (strchr ("tT", a_fmt) == NULL && x_size == 0) {
-      strcpy (a_size, "  <´");
-      return 0;
-   }
-   /*---(figure size)--------------------*/
-   if (x_size >= x_mult) {
-      x_size /= x_mult;
-      x_unit  = 'k';
-      if (x_size >= x_mult) {
-         x_size /= x_mult;
-         x_unit  = 'm';
-         if (x_size >= x_mult) {
-            x_size /= x_mult;
-            x_unit  = 'g';
-            if (x_size >= x_mult) {
-               x_size /= x_mult;
-               x_unit  = 't';
-               if (x_size >= x_mult) {
-                  strcpy (a_size, "#/hu");  /* 1,000+ exabytes */
-                  return rce;
-               }
-            }
-         }
-      }
-   }
-   /*---(adjust for format)--------------*/
-   if (a_fmt != 0 && strchr ("uUtT", a_fmt) != NULL) {
-      switch (x_unit) {
-      case 'm' :  x_unit = 'M';  break;
-      case 'g' :  x_unit = 'G';  break;
-      case 't' :  x_unit = 'T';  break;
-      }
-   }
-   /*---(save-back)----------------------*/
-   if (strchr ("tT", a_fmt) == NULL && x_unit == '´') {
-      strcpy (a_size, "  <k");
-   } else {
-      sprintf (a_size, "%3d%c", x_size, x_unit);
-   }
-   /*---(check for fill)-----------------*/
-   if (a_fmt != 0 && strchr ("NTU", a_fmt) != NULL) {
-      if (a_size [0] == ' ')  a_size [0] = '·';
-      if (a_size [1] == ' ')  a_size [1] = '·';
-   }
-   /*---(complete)-----------------------*/
-   return 0;
-}
+/*> char                                                                                         <* 
+ *> ystr_size                (llong a_bytes, char a_base, char a_fmt, char a_size [LEN_SHORT])   <* 
+ *> {  /+---(notes)--------------------------+/                                                  <* 
+ *>    /+                                                                                        <* 
+ *>     *  scaled sizes are almost always more important to me than single unit.                 <* 
+ *>     *  quicker for me to interpret.  it also only needs three chars.                         <* 
+ *>     *  if i keep to one way of presenting, it is even easier, for me.                        <* 
+ *>     *  build-once, use-often.                                                                <* 
+ *>     *                                                                                        <* 
+ *>     *  -  = normal lower case units (also 'n' type)                                          <* 
+ *>     *  u  = upper case for large units                                                       <* 
+ *>     *  N  = fill spaces with '·'                                                             <* 
+ *>     *  U  = both u and N options                                                             <* 
+ *>     *  t  = shows less than 1,000 numbers (rather than <k)                                   <* 
+ *>     *  T  = t plus U and N                                                                   <* 
+ *>     *                                                                                        <* 
+ *>     +/                                                                                       <* 
+ *>    /+---(locals)-------------------------+/                                                  <* 
+ *>    char        rce         =  -10;                                                           <* 
+ *>    llong       x_size      =    0;                                                           <* 
+ *>    char        x_unit      =  '-';                                                           <* 
+ *>    int         x_mult      = 1000;                                                           <* 
+ *>    /+---(default)------------------------+/                                                  <* 
+ *>    if (a_bytes != NULL)  strcpy (a_size, "   ·");                                            <* 
+ *>    /+---(defense)------------------------+/                                                  <* 
+ *>    --rce;  if (a_size == NULL)  return rce;                                                  <* 
+ *>    /+---(weird epoch)--------------------+/                                                  <* 
+ *>    --rce;  if (a_bytes <  0) {                                                               <* 
+ *>       strcpy (a_size, "#/ne");  /+ n = negative/zero +/                                      <* 
+ *>       return rce;                                                                            <* 
+ *>    }                                                                                         <* 
+ *>    x_size  = a_bytes;                                                                        <* 
+ *>    /+---(check trival size)--------------+/                                                  <* 
+ *>    if (a_base = 'b')  x_mult = 1024;                                                         <* 
+ *>    x_unit  = '´';                                                                            <* 
+ *>    if (strchr ("tT", a_fmt) == NULL && x_size == 0) {                                        <* 
+ *>       strcpy (a_size, "  <´");                                                               <* 
+ *>       return 0;                                                                              <* 
+ *>    }                                                                                         <* 
+ *>    /+---(figure size)--------------------+/                                                  <* 
+ *>    if (x_size >= x_mult) {                                                                   <* 
+ *>       x_size /= x_mult;                                                                      <* 
+ *>       x_unit  = 'k';                                                                         <* 
+ *>       if (x_size >= x_mult) {                                                                <* 
+ *>          x_size /= x_mult;                                                                   <* 
+ *>          x_unit  = 'm';                                                                      <* 
+ *>          if (x_size >= x_mult) {                                                             <* 
+ *>             x_size /= x_mult;                                                                <* 
+ *>             x_unit  = 'g';                                                                   <* 
+ *>             if (x_size >= x_mult) {                                                          <* 
+ *>                x_size /= x_mult;                                                             <* 
+ *>                x_unit  = 't';                                                                <* 
+ *>                if (x_size >= x_mult) {                                                       <* 
+ *>                   strcpy (a_size, "#/hu");  /+ 1,000+ exabytes +/                            <* 
+ *>                   return rce;                                                                <* 
+ *>                }                                                                             <* 
+ *>             }                                                                                <* 
+ *>          }                                                                                   <* 
+ *>       }                                                                                      <* 
+ *>    }                                                                                         <* 
+ *>    /+---(adjust for format)--------------+/                                                  <* 
+ *>    if (a_fmt != 0 && strchr ("uUtT", a_fmt) != NULL) {                                       <* 
+ *>       switch (x_unit) {                                                                      <* 
+ *>       case 'm' :  x_unit = 'M';  break;                                                      <* 
+ *>       case 'g' :  x_unit = 'G';  break;                                                      <* 
+ *>       case 't' :  x_unit = 'T';  break;                                                      <* 
+ *>       }                                                                                      <* 
+ *>    }                                                                                         <* 
+ *>    /+---(save-back)----------------------+/                                                  <* 
+ *>    if (strchr ("tT", a_fmt) == NULL && x_unit == '´') {                                      <* 
+ *>       strcpy (a_size, "  <k");                                                               <* 
+ *>    } else {                                                                                  <* 
+ *>       sprintf (a_size, "%3d%c", x_size, x_unit);                                             <* 
+ *>    }                                                                                         <* 
+ *>    /+---(check for fill)-----------------+/                                                  <* 
+ *>    if (a_fmt != 0 && strchr ("NTU", a_fmt) != NULL) {                                        <* 
+ *>       if (a_size [0] == ' ')  a_size [0] = '·';                                              <* 
+ *>       if (a_size [1] == ' ')  a_size [1] = '·';                                              <* 
+ *>    }                                                                                         <* 
+ *>    /+---(complete)-----------------------+/                                                  <* 
+ *>    return 0;                                                                                 <* 
+ *> }                                                                                            <*/
 
-char
-ystrlsize                (llong a_bytes, char a_fmt, char r_used [LEN_SHORT], char *r_large, llong a_alloc, char r_size [LEN_SHORT], short *r_pct, char *r_dense)
-{
-   int         x_pct       =    0;
-   ystr_size (a_bytes, 'b', a_fmt, r_used);
-   if (r_used != NULL && r_large != NULL) {
-      if      (strchr ("´" , r_used [3]) != NULL)  *r_large  = '·';
-      else if (strchr ("k" , r_used [3]) != NULL) {
-         if (strchr ("54769", r_used [0]) == NULL) *r_large  = '·';
-         else                                      *r_large  = '´';
-      }
-      else if (strchr ("mM", r_size [3]) != NULL)  *r_large  = ' ';
-      else                                         *r_large  = 'Ï';
-   }
-   ystr_size (a_alloc, 'b', a_fmt, r_size);
-   if (a_bytes > 0 &&  a_alloc > 0) {
-      x_pct  = (int) (((float) a_bytes / (float) a_alloc) * 100);
-      if (r_pct != NULL)  *r_pct = x_pct;
-   }
-   if (r_dense != NULL) {
-      if      (x_pct ==  0)  *r_dense = '-';
-      else if (x_pct >= 80)  *r_dense = 'Ï';
-      else if (x_pct >= 50)  *r_dense = ' ';
-      else if (x_pct >= 30)  *r_dense = '´';
-      else                   *r_dense = '·';
-   }
-   /*---(display))-----------------------*/
-}
+/*> char                                                                                                                                                                <* 
+ *> ystrlsize                (llong a_bytes, char a_fmt, char r_used [LEN_SHORT], char *r_large, llong a_alloc, char r_size [LEN_SHORT], short *r_pct, char *r_dense)   <* 
+ *> {                                                                                                                                                                   <* 
+ *>    int         x_pct       =    0;                                                                                                                                  <* 
+ *>    ystr_size (a_bytes, 'b', a_fmt, r_used);                                                                                                                         <* 
+ *>    if (r_used != NULL && r_large != NULL) {                                                                                                                         <* 
+ *>       if      (strchr ("´" , r_used [3]) != NULL)  *r_large  = '·';                                                                                                 <* 
+ *>       else if (strchr ("k" , r_used [3]) != NULL) {                                                                                                                 <* 
+ *>          if (strchr ("54769", r_used [0]) == NULL) *r_large  = '·';                                                                                                 <* 
+ *>          else                                      *r_large  = '´';                                                                                                 <* 
+ *>       }                                                                                                                                                             <* 
+ *>       else if (strchr ("mM", r_size [3]) != NULL)  *r_large  = ' ';                                                                                                 <* 
+ *>       else                                         *r_large  = 'Ï';                                                                                                 <* 
+ *>    }                                                                                                                                                                <* 
+ *>    ystr_size (a_alloc, 'b', a_fmt, r_size);                                                                                                                         <* 
+ *>    if (a_bytes > 0 &&  a_alloc > 0) {                                                                                                                               <* 
+ *>       x_pct  = (int) (((float) a_bytes / (float) a_alloc) * 100);                                                                                                   <* 
+ *>       if (r_pct != NULL)  *r_pct = x_pct;                                                                                                                           <* 
+ *>    }                                                                                                                                                                <* 
+ *>    if (r_dense != NULL) {                                                                                                                                           <* 
+ *>       if      (x_pct ==  0)  *r_dense = '-';                                                                                                                        <* 
+ *>       else if (x_pct >= 80)  *r_dense = 'Ï';                                                                                                                        <* 
+ *>       else if (x_pct >= 50)  *r_dense = ' ';                                                                                                                        <* 
+ *>       else if (x_pct >= 30)  *r_dense = '´';                                                                                                                        <* 
+ *>       else                   *r_dense = '·';                                                                                                                        <* 
+ *>    }                                                                                                                                                                <* 
+ *>    /+---(display))-----------------------+/                                                                                                                         <* 
+ *> }                                                                                                                                                                   <*/
 
-char ystrlusize  (llong a_bytes, char a_fmt, char r_used [LEN_SHORT]) { return ystrlsize (a_bytes, a_fmt, r_used, NULL, 0, NULL, NULL, NULL); }
+/*> char ystrlusize  (llong a_bytes, char a_fmt, char r_used [LEN_SHORT]) { return ystrlsize (a_bytes, a_fmt, r_used, NULL, 0, NULL, NULL, NULL); }   <*/
 
-char
-ystrlcount               (llong a_value, char a_fmt, char a_count [LEN_SHORT])
-{
-   return ystr_size (a_value, '-', a_fmt, a_count);
-}
+/*> char                                                                              <* 
+ *> ystrlcount               (llong a_value, char a_fmt, char a_count [LEN_SHORT])    <* 
+ *> {                                                                                 <* 
+ *>    return ystr_size (a_value, '-', a_fmt, a_count);                               <* 
+ *> }                                                                                 <*/
 
 /*> char                                                                              <* 
  *> ystrlsize                (llong a_bytes, char a_fmt, char a_size [LEN_SHORT])     <* 
@@ -949,46 +949,46 @@ ystrlcount               (llong a_value, char a_fmt, char a_count [LEN_SHORT])
       *>    return 0;                                                                      <* 
       *> }                                                                                 <*/
 
-char
-ystrtime2mongo               (long a_epoch, char *a_mongo)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   long        x_now       =    0;
-   tTIME      *x_broke     = NULL;
-   /*---(set time)-----------------------*/
-   if (a_epoch > 0)  x_now  = a_epoch;
-   else              x_now  = time (NULL);
-   /*---(break it down)------------------*/
-   x_broke   = localtime (&x_now);
-   /*---(take the pieces)----------------*/
-   a_mongo [0] = YSTR_MONGO [x_broke->tm_year - 100];
-   a_mongo [1] = YSTR_MONGO [x_broke->tm_mon];
-   a_mongo [2] = YSTR_MONGO [x_broke->tm_mday - 1];
-   a_mongo [3] = YSTR_MONGO [x_broke->tm_hour];
-   a_mongo [4] = YSTR_MONGO [x_broke->tm_min];
-   a_mongo [5] = YSTR_MONGO [x_broke->tm_sec];
-   a_mongo [6] = '\0';
-   /*---(complete)-----------------------*/
-   return 0;
-}
+/*> char                                                                              <* 
+ *> ystrtime2mongo               (long a_epoch, char *a_mongo)                        <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    long        x_now       =    0;                                                <* 
+ *>    tTIME      *x_broke     = NULL;                                                <* 
+ *>    /+---(set time)-----------------------+/                                       <* 
+ *>    if (a_epoch > 0)  x_now  = a_epoch;                                            <* 
+ *>    else              x_now  = time (NULL);                                        <* 
+ *>    /+---(break it down)------------------+/                                       <* 
+ *>    x_broke   = localtime (&x_now);                                                <* 
+ *>    /+---(take the pieces)----------------+/                                       <* 
+ *>    a_mongo [0] = YSTR_MONGO [x_broke->tm_year - 100];                             <* 
+ *>    a_mongo [1] = YSTR_MONGO [x_broke->tm_mon];                                    <* 
+ *>    a_mongo [2] = YSTR_MONGO [x_broke->tm_mday - 1];                               <* 
+ *>    a_mongo [3] = YSTR_MONGO [x_broke->tm_hour];                                   <* 
+ *>    a_mongo [4] = YSTR_MONGO [x_broke->tm_min];                                    <* 
+ *>    a_mongo [5] = YSTR_MONGO [x_broke->tm_sec];                                    <* 
+ *>    a_mongo [6] = '\0';                                                            <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
-char
-ystrtime4mongo               (char *a_mongo, long *a_epoch)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   tTIME       x_broke;
-   /*---(take the pieces)----------------*/
-   x_broke.tm_year  = strchr (YSTR_MONGO, a_mongo [0]) - YSTR_MONGO + 100;
-   x_broke.tm_mon   = strchr (YSTR_MONGO, a_mongo [1]) - YSTR_MONGO;
-   x_broke.tm_mday  = strchr (YSTR_MONGO, a_mongo [2]) - YSTR_MONGO + 1;
-   x_broke.tm_hour  = strchr (YSTR_MONGO, a_mongo [3]) - YSTR_MONGO;
-   x_broke.tm_min   = strchr (YSTR_MONGO, a_mongo [4]) - YSTR_MONGO;
-   x_broke.tm_sec   = strchr (YSTR_MONGO, a_mongo [5]) - YSTR_MONGO;
-   x_broke.tm_isdst = -1;
-   /*---(break it down)------------------*/
-   *a_epoch   = mktime (&x_broke);
-   /*---(complete)-----------------------*/
-   return 0;
-}
+/*> char                                                                              <* 
+ *> ystrtime4mongo               (char *a_mongo, long *a_epoch)                       <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    tTIME       x_broke;                                                           <* 
+ *>    /+---(take the pieces)----------------+/                                       <* 
+ *>    x_broke.tm_year  = strchr (YSTR_MONGO, a_mongo [0]) - YSTR_MONGO + 100;        <* 
+ *>    x_broke.tm_mon   = strchr (YSTR_MONGO, a_mongo [1]) - YSTR_MONGO;              <* 
+ *>    x_broke.tm_mday  = strchr (YSTR_MONGO, a_mongo [2]) - YSTR_MONGO + 1;          <* 
+ *>    x_broke.tm_hour  = strchr (YSTR_MONGO, a_mongo [3]) - YSTR_MONGO;              <* 
+ *>    x_broke.tm_min   = strchr (YSTR_MONGO, a_mongo [4]) - YSTR_MONGO;              <* 
+ *>    x_broke.tm_sec   = strchr (YSTR_MONGO, a_mongo [5]) - YSTR_MONGO;              <* 
+ *>    x_broke.tm_isdst = -1;                                                         <* 
+ *>    /+---(break it down)------------------+/                                       <* 
+ *>    *a_epoch   = mktime (&x_broke);                                                <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
 

@@ -580,221 +580,221 @@ ystrldisplay            (char *a_text, int a_width, char *r_field)
 /*====================------------------------------------====================*/
 static void      o___PADDING_________________o (void) {;}
 
-char
-ystrlpad              (char a_src [LEN_ANY], char a_out [LEN_ANY], char a_fil, char a_ali, int a_max)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;               /* return code for errors    */
-   int         x_len       =    0;
-   char        x_temp      [200] = "";
-   char        x_final     [200] = "";
-   char       *x_fore      = YSTR_EMPTY;
-   char       *x_back      = YSTR_EMPTY;
-   int         i           =    0;
-   int         x_npre      =    0;              /* number of prefix fills     */
-   int         x_nsuf      =    0;              /* number of suffix fills     */
-   int         x_off       =    0;              /* position of content beg    */
-   int         x_adj       =    0;              /* adjusted width             */
-   int         x_width     =    0;
-   /*---(header)-------------------------*/
-   DEBUG_YSTR   yLOG_senter  (__FUNCTION__);
-   /*---(defence)------------------------*/
-   DEBUG_YSTR   yLOG_spoint  (a_out);
-   --rce;  if (a_out == NULL) {
-      DEBUG_YSTR   yLOG_snote   ("a_out null");
-      DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   ystrlcpy (a_out, YSTR_EMPTY, a_max);
-   DEBUG_YSTR   yLOG_spoint  (a_src);
-   --rce;  if (a_src == NULL) {
-      ystrlcpy (a_out, "#p/src", a_max);
-      DEBUG_YSTR   yLOG_snote   ("a_src null");
-      DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YSTR   yLOG_schar   (a_fil);
-   --rce;  if (ystr9filler (a_fil) < 0) {
-      ystrlcpy (a_out, "#p/fil", a_max);
-      DEBUG_YSTR   yLOG_snote   ("filler bad");
-      DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YSTR   yLOG_schar   (a_ali);
-   --rce;  if (ystr9align (a_ali) < 0) {
-      ystrlcpy (a_out, "#p/ali", a_max);
-      DEBUG_YSTR   yLOG_snote   ("alignment bad");
-      DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(prepare)------------------------*/
-   if (a_ali == '?')  a_ali = '<';
-   x_len  = strlen (a_src);
-   /*---(shortcut for exact size)--------*/
-   if (x_len == a_max) {
-      sprintf (a_out, "%-*.*s", a_max, a_max, a_src);
-      return 0;
-   }
-   /*---(shortcut for too long)----------*/
-   else if (x_len >  a_max) {
-      switch (a_ali) {
-      case '<' : case '[' : case '{' : case ':' : default :
-         x_adj  = a_max - 1;
-         x_off  = 0;
-         sprintf (a_out, "%-*.*s>", x_adj, x_adj, a_src + x_off);
-         break;
-      case '|' : case '^' :
-         x_adj  = a_max - 2;
-         x_off  = x_len - a_max - ((x_len - a_max) / 2) + 1;
-         sprintf (a_out, "<%-*.*s>", x_adj, x_adj, a_src + x_off);
-         break;
-      case '>' : case ']' : case '}' : case '\'' :
-         x_adj  = a_max - 1;
-         x_off  = x_len - a_max + 1;
-         sprintf (a_out, "<%-*.*s", x_adj, x_adj, a_src + x_off);
-         break;
-      }
-      return 0;
-   }
-   /*---(set filler)---------------------*/
-   switch (a_fil) {
-   case '?' : x_fore = x_back = YSTR_EMPTY;                  break;
-   case '²' : x_fore = x_back = YSTR_EMPTY;                  break;
-   case '-' : x_fore = x_back = YSTR_DASH;                   break;
-   case '=' : x_fore = x_back = YSTR_EQUAL;                  break;
-   case '_' : x_fore = x_back = YSTR_UNDER;                  break;
-   case '.' : x_fore = x_back = YSTR_EDOTS;                  break;
-   case '·' : x_fore = x_back = YSTR_EDOTS;                  break;
-   case '+' : x_fore = x_back = YSTR_PLUS;                   break;
-   case '@' : x_fore = x_back = YSTR_BIGDOT;                 break;
-   case '~' : x_fore = x_back = YSTR_RULER;                  break;
-   default  : x_fore = x_back = YSTR_EMPTY;                  break;
-   }
-   /*---(prefix/suffix)------------------*/
-   sprintf (x_temp, "%s"     , a_src);
-   switch (a_ali) {
-   case '{' :
-      if (x_len + 4 <= a_max)  sprintf (x_temp, "%2.2s%s", x_fore + 1, a_src);
-      a_ali = '[';
-      break;
-   case '}' :
-      if (x_len + 4 <= a_max)  sprintf (x_temp, "%s%2.2s", a_src, x_back + a_max - 3);
-      a_ali = ']';
-      break;
-   }
-   x_len  = strlen (x_temp);
-   /*---(fix formats)--------------------*/
-   if (x_len + 2 > a_max) {
-      switch (a_ali) {
-      case '[' :    a_ali = '<'; break;
-      case ']' :    a_ali = '>'; break;
-      }
-   }
-   /*---(create)-------------------------*/
-   x_nsuf  = (a_max - x_len) / 2;
-   x_npre  = a_max - x_len - x_nsuf;
-   switch (a_ali) {
-   case '<' : sprintf (x_final, "%s%.*s", x_temp, a_max - x_len, x_back + x_len);                                     break;
-   case ':' : sprintf (x_final, "%s%.*s :", x_temp, a_max - x_len - 2, x_back + x_len);                                break;
-   case '>' : sprintf (x_final, "%.*s%s", a_max - x_len, x_fore, x_temp);                                             break;
-   case '\'': sprintf (x_final, "%.*s%s :", a_max - x_len - 2, x_fore, x_temp);                                        break;
-   case '|' : sprintf (x_final, "%.*s%s%.*s", x_npre, x_fore, x_temp, x_nsuf, x_back + x_len + x_npre);               break;
-   case '[' : sprintf (x_final, "[%s%.*s]", x_temp, a_max - x_len - 2, x_back + x_len + 1);                           break;
-   case ']' : sprintf (x_final, "[%.*s%s]", a_max - x_len - 2, x_fore + 1, x_temp);                                   break;
-   case '^' : sprintf (x_final, "[%.*s%s%.*s]", x_npre - 1, x_fore + 1, x_temp, x_nsuf - 1, x_back + x_len + x_npre); break;
-   }
-   /*---(copy)---------------------------*/
-   ystrlcpy (a_out, x_final, a_max + 1);
-   /*---(complete)-----------------------*/
-   DEBUG_YSTR   yLOG_sexit   (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                                                                            <* 
+ *> ystrlpad              (char a_src [LEN_ANY], char a_out [LEN_ANY], char a_fil, char a_ali, int a_max)                           <* 
+ *> {                                                                                                                               <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                                                     <* 
+ *>    char        rce         =  -10;               /+ return code for errors    +/                                                <* 
+ *>    int         x_len       =    0;                                                                                              <* 
+ *>    char        x_temp      [200] = "";                                                                                          <* 
+ *>    char        x_final     [200] = "";                                                                                          <* 
+ *>    char       *x_fore      = YSTR_EMPTY;                                                                                        <* 
+ *>    char       *x_back      = YSTR_EMPTY;                                                                                        <* 
+ *>    int         i           =    0;                                                                                              <* 
+ *>    int         x_npre      =    0;              /+ number of prefix fills     +/                                                <* 
+ *>    int         x_nsuf      =    0;              /+ number of suffix fills     +/                                                <* 
+ *>    int         x_off       =    0;              /+ position of content beg    +/                                                <* 
+ *>    int         x_adj       =    0;              /+ adjusted width             +/                                                <* 
+ *>    int         x_width     =    0;                                                                                              <* 
+ *>    /+---(header)-------------------------+/                                                                                     <* 
+ *>    DEBUG_YSTR   yLOG_senter  (__FUNCTION__);                                                                                    <* 
+ *>    /+---(defence)------------------------+/                                                                                     <* 
+ *>    DEBUG_YSTR   yLOG_spoint  (a_out);                                                                                           <* 
+ *>    --rce;  if (a_out == NULL) {                                                                                                 <* 
+ *>       DEBUG_YSTR   yLOG_snote   ("a_out null");                                                                                 <* 
+ *>       DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);                                                                            <* 
+ *>       return rce;                                                                                                               <* 
+ *>    }                                                                                                                            <* 
+ *>    ystrlcpy (a_out, YSTR_EMPTY, a_max);                                                                                         <* 
+ *>    DEBUG_YSTR   yLOG_spoint  (a_src);                                                                                           <* 
+ *>    --rce;  if (a_src == NULL) {                                                                                                 <* 
+ *>       ystrlcpy (a_out, "#p/src", a_max);                                                                                        <* 
+ *>       DEBUG_YSTR   yLOG_snote   ("a_src null");                                                                                 <* 
+ *>       DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);                                                                            <* 
+ *>       return rce;                                                                                                               <* 
+ *>    }                                                                                                                            <* 
+ *>    DEBUG_YSTR   yLOG_schar   (a_fil);                                                                                           <* 
+ *>    --rce;  if (ystr9filler (a_fil) < 0) {                                                                                       <* 
+ *>       ystrlcpy (a_out, "#p/fil", a_max);                                                                                        <* 
+ *>       DEBUG_YSTR   yLOG_snote   ("filler bad");                                                                                 <* 
+ *>       DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);                                                                            <* 
+ *>       return rce;                                                                                                               <* 
+ *>    }                                                                                                                            <* 
+ *>    DEBUG_YSTR   yLOG_schar   (a_ali);                                                                                           <* 
+ *>    --rce;  if (ystr9align (a_ali) < 0) {                                                                                        <* 
+ *>       ystrlcpy (a_out, "#p/ali", a_max);                                                                                        <* 
+ *>       DEBUG_YSTR   yLOG_snote   ("alignment bad");                                                                              <* 
+ *>       DEBUG_YSTR   yLOG_sexitr  (__FUNCTION__, rce);                                                                            <* 
+ *>       return rce;                                                                                                               <* 
+ *>    }                                                                                                                            <* 
+ *>    /+---(prepare)------------------------+/                                                                                     <* 
+ *>    if (a_ali == '?')  a_ali = '<';                                                                                              <* 
+ *>    x_len  = strlen (a_src);                                                                                                     <* 
+ *>    /+---(shortcut for exact size)--------+/                                                                                     <* 
+ *>    if (x_len == a_max) {                                                                                                        <* 
+ *>       sprintf (a_out, "%-*.*s", a_max, a_max, a_src);                                                                           <* 
+ *>       return 0;                                                                                                                 <* 
+ *>    }                                                                                                                            <* 
+ *>    /+---(shortcut for too long)----------+/                                                                                     <* 
+ *>    else if (x_len >  a_max) {                                                                                                   <* 
+ *>       switch (a_ali) {                                                                                                          <* 
+ *>       case '<' : case '[' : case '{' : case ':' : default :                                                                     <* 
+ *>          x_adj  = a_max - 1;                                                                                                    <* 
+ *>          x_off  = 0;                                                                                                            <* 
+ *>          sprintf (a_out, "%-*.*s>", x_adj, x_adj, a_src + x_off);                                                               <* 
+ *>          break;                                                                                                                 <* 
+ *>       case '|' : case '^' :                                                                                                     <* 
+ *>          x_adj  = a_max - 2;                                                                                                    <* 
+ *>          x_off  = x_len - a_max - ((x_len - a_max) / 2) + 1;                                                                    <* 
+ *>          sprintf (a_out, "<%-*.*s>", x_adj, x_adj, a_src + x_off);                                                              <* 
+ *>          break;                                                                                                                 <* 
+ *>       case '>' : case ']' : case '}' : case '\'' :                                                                              <* 
+ *>          x_adj  = a_max - 1;                                                                                                    <* 
+ *>          x_off  = x_len - a_max + 1;                                                                                            <* 
+ *>          sprintf (a_out, "<%-*.*s", x_adj, x_adj, a_src + x_off);                                                               <* 
+ *>          break;                                                                                                                 <* 
+ *>       }                                                                                                                         <* 
+ *>       return 0;                                                                                                                 <* 
+ *>    }                                                                                                                            <* 
+ *>    /+---(set filler)---------------------+/                                                                                     <* 
+ *>    switch (a_fil) {                                                                                                             <* 
+ *>    case '?' : x_fore = x_back = YSTR_EMPTY;                  break;                                                             <* 
+ *>    case '²' : x_fore = x_back = YSTR_EMPTY;                  break;                                                             <* 
+ *>    case '-' : x_fore = x_back = YSTR_DASH;                   break;                                                             <* 
+ *>    case '=' : x_fore = x_back = YSTR_EQUAL;                  break;                                                             <* 
+ *>    case '_' : x_fore = x_back = YSTR_UNDER;                  break;                                                             <* 
+ *>    case '.' : x_fore = x_back = YSTR_EDOTS;                  break;                                                             <* 
+ *>    case '·' : x_fore = x_back = YSTR_EDOTS;                  break;                                                             <* 
+ *>    case '+' : x_fore = x_back = YSTR_PLUS;                   break;                                                             <* 
+ *>    case '@' : x_fore = x_back = YSTR_BIGDOT;                 break;                                                             <* 
+ *>    case '~' : x_fore = x_back = YSTR_RULER;                  break;                                                             <* 
+ *>    default  : x_fore = x_back = YSTR_EMPTY;                  break;                                                             <* 
+ *>    }                                                                                                                            <* 
+ *>    /+---(prefix/suffix)------------------+/                                                                                     <* 
+ *>    sprintf (x_temp, "%s"     , a_src);                                                                                          <* 
+ *>    switch (a_ali) {                                                                                                             <* 
+ *>    case '{' :                                                                                                                   <* 
+ *>       if (x_len + 4 <= a_max)  sprintf (x_temp, "%2.2s%s", x_fore + 1, a_src);                                                  <* 
+ *>       a_ali = '[';                                                                                                              <* 
+ *>       break;                                                                                                                    <* 
+ *>    case '}' :                                                                                                                   <* 
+ *>       if (x_len + 4 <= a_max)  sprintf (x_temp, "%s%2.2s", a_src, x_back + a_max - 3);                                          <* 
+ *>       a_ali = ']';                                                                                                              <* 
+ *>       break;                                                                                                                    <* 
+ *>    }                                                                                                                            <* 
+ *>    x_len  = strlen (x_temp);                                                                                                    <* 
+ *>    /+---(fix formats)--------------------+/                                                                                     <* 
+ *>    if (x_len + 2 > a_max) {                                                                                                     <* 
+ *>       switch (a_ali) {                                                                                                          <* 
+ *>       case '[' :    a_ali = '<'; break;                                                                                         <* 
+ *>       case ']' :    a_ali = '>'; break;                                                                                         <* 
+ *>       }                                                                                                                         <* 
+ *>    }                                                                                                                            <* 
+ *>    /+---(create)-------------------------+/                                                                                     <* 
+ *>    x_nsuf  = (a_max - x_len) / 2;                                                                                               <* 
+ *>    x_npre  = a_max - x_len - x_nsuf;                                                                                            <* 
+ *>    switch (a_ali) {                                                                                                             <* 
+ *>    case '<' : sprintf (x_final, "%s%.*s", x_temp, a_max - x_len, x_back + x_len);                                     break;    <* 
+ *>    case ':' : sprintf (x_final, "%s%.*s :", x_temp, a_max - x_len - 2, x_back + x_len);                                break;   <* 
+ *>    case '>' : sprintf (x_final, "%.*s%s", a_max - x_len, x_fore, x_temp);                                             break;    <* 
+ *>    case '\'': sprintf (x_final, "%.*s%s :", a_max - x_len - 2, x_fore, x_temp);                                        break;   <* 
+ *>    case '|' : sprintf (x_final, "%.*s%s%.*s", x_npre, x_fore, x_temp, x_nsuf, x_back + x_len + x_npre);               break;    <* 
+ *>    case '[' : sprintf (x_final, "[%s%.*s]", x_temp, a_max - x_len - 2, x_back + x_len + 1);                           break;    <* 
+ *>    case ']' : sprintf (x_final, "[%.*s%s]", a_max - x_len - 2, x_fore + 1, x_temp);                                   break;    <* 
+ *>    case '^' : sprintf (x_final, "[%.*s%s%.*s]", x_npre - 1, x_fore + 1, x_temp, x_nsuf - 1, x_back + x_len + x_npre); break;    <* 
+ *>    }                                                                                                                            <* 
+ *>    /+---(copy)---------------------------+/                                                                                     <* 
+ *>    ystrlcpy (a_out, x_final, a_max + 1);                                                                                        <* 
+ *>    /+---(complete)-----------------------+/                                                                                     <* 
+ *>    DEBUG_YSTR   yLOG_sexit   (__FUNCTION__);                                                                                    <* 
+ *>    return 0;                                                                                                                    <* 
+ *> }                                                                                                                               <*/
 
-char
-ystrlpadn                (int   a_src, char a_out [LEN_ANY], char a_fil, char a_ali, int a_max)
-{
-   char        t           [LEN_LABEL] = "";
-   sprintf (t, "%d", a_src);
-   return ystrlpad (t, a_out, a_fil, a_ali, a_max);
-}
+/*> char                                                                                              <* 
+ *> ystrlpadn                (int   a_src, char a_out [LEN_ANY], char a_fil, char a_ali, int a_max)   <* 
+ *> {                                                                                                 <* 
+ *>    char        t           [LEN_LABEL] = "";                                                      <* 
+ *>    sprintf (t, "%d", a_src);                                                                      <* 
+ *>    return ystrlpad (t, a_out, a_fil, a_ali, a_max);                                               <* 
+ *> }                                                                                                 <*/
 
-char*
-ystrlpadquick           (char a_src [LEN_ANY], char a_ali, char a_fil, int a_max)
-{
-   static char x_print     [LEN_HUND]  = "";
-   if      (a_src [0] == '\0')  ystrlpad ("´"     , x_print, a_fil, a_ali, a_max);
-   else if (a_src != NULL)      ystrlpad (a_src   , x_print, a_fil, a_ali, a_max);
-   else                         ystrlpad ("(null)", x_print, a_fil, a_ali, a_max);
-   return x_print;
-}
+/*> char*                                                                                <* 
+ *> ystrlpadquick           (char a_src [LEN_ANY], char a_ali, char a_fil, int a_max)    <* 
+ *> {                                                                                    <* 
+ *>    static char x_print     [LEN_HUND]  = "";                                         <* 
+ *>    if      (a_src [0] == '\0')  ystrlpad ("´"     , x_print, a_fil, a_ali, a_max);   <* 
+ *>    else if (a_src != NULL)      ystrlpad (a_src   , x_print, a_fil, a_ali, a_max);   <* 
+ *>    else                         ystrlpad ("(null)", x_print, a_fil, a_ali, a_max);   <* 
+ *>    return x_print;                                                                   <* 
+ *> }                                                                                    <*/
 
 
-int
-ystrlhint                (int n, char a_spec [LEN_SHORT], char r_label [LEN_SHORT])
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   int         i           =    0;
-   int         l           =    0;
-   int         a           =    1;
-   int         b           =    1;
-   int         c           =    1;
-   char        t           [LEN_SHORT] = "";
-   char       *p           = NULL;
-   int         m           [LEN_SHORT] = { 0, 0, 0, 0, 0 };
-   /*---(defense)------------------------*/
-   --rce;  if (a_spec == NULL)         return rce;
-   l = strlen (a_spec);
-   --rce;  if (l < 1)                  return rce;
-   --rce;  if (l > 4)                  return rce;
-   /*---(default)------------------------*/
-   for (i = 0; i < l; ++i)   t [i] = '·';
-   t [l] = '\0';
-   if (r_label != NULL)  strcpy (r_label, t);
-   --rce;  if (n < 0)                  return rce;
-   /*> printf ("-----------------------------------------------------\n");            <*/
-   /*> printf ("%4dn %2d[%s]   %s\n", n, l, a_spec, t);                               <*/
-   /*---(set maximum)--------------------*/
-   a = 1;
-   --rce;  for (i = l - 1; i >= 0; --i) {
-      switch (a_spec [i]) {
-      case 'l'  : p = YSTR_LOWER;                break;
-      case 'u'  : p = YSTR_UPPER;                break;
-      case 'A'  : p = YSTR_LOWER YSTR_UPPER;     break;
-      case 'ê'  : p = YSTR_GREEK;                break;
-      case '9'  : p = YSTR_NUMBER;               break;
-      default   : return rce;                    break;
-      }
-      m [i] = a;
-      c  = strlen (p);
-      a *= c;
-      /*> printf ("%d) %2d  %-55.55s  %4dm  %5da\n", i, strlen (p), p, m [i], a);     <*/
-   }
-   --rce;  if (n >= a)                 return rce;
-   /*---(build hint)---------------------*/
-   /*> printf ("%2d[%s]   %s\n", l, a_spec, t);                                       <*/
-   --rce;  for (i = 0; i < l; ++i) {
-      switch (a_spec [i]) {
-      case 'l'  : p = YSTR_LOWER;                break;
-      case 'u'  : p = YSTR_UPPER;                break;
-      case 'A'  : p = YSTR_LOWER YSTR_UPPER;     break;
-      case 'ê'  : p = YSTR_GREEK;                break;
-      case '9'  : p = YSTR_NUMBER;               break;
-      default   : return rce;                    break;
-      }
-      c  = strlen (p);
-      b  = n / m [i];
-      /*> printf ("%2d[%s] %-5.5s, %dl : %4dn, %4da : %2dc, %di : %4dm %db : n = %4d\n", c, p, a_spec, l, n, a, c, i, m [i], b, n - (b * m [i]));   <*/
-      if (b > c)  return rce;
-      t [i] = p [b];
-      n -= b * m [i];
-   }
-   /*---(save back)----------------------*/
-   /*> printf ("%2d[%s]   %s\n", l, a_spec, t);                                       <*/
-   if (r_label != NULL)  strcpy (r_label, t);
-   /*---(complete)-----------------------*/
-   return a;
-}
+/*> int                                                                                                                                                       <* 
+ *> ystrlhint                (int n, char a_spec [LEN_SHORT], char r_label [LEN_SHORT])                                                                       <* 
+ *> {                                                                                                                                                         <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                                                                               <* 
+ *>    char        rce         =  -10;                                                                                                                        <* 
+ *>    int         i           =    0;                                                                                                                        <* 
+ *>    int         l           =    0;                                                                                                                        <* 
+ *>    int         a           =    1;                                                                                                                        <* 
+ *>    int         b           =    1;                                                                                                                        <* 
+ *>    int         c           =    1;                                                                                                                        <* 
+ *>    char        t           [LEN_SHORT] = "";                                                                                                              <* 
+ *>    char       *p           = NULL;                                                                                                                        <* 
+ *>    int         m           [LEN_SHORT] = { 0, 0, 0, 0, 0 };                                                                                               <* 
+ *>    /+---(defense)------------------------+/                                                                                                               <* 
+ *>    --rce;  if (a_spec == NULL)         return rce;                                                                                                        <* 
+ *>    l = strlen (a_spec);                                                                                                                                   <* 
+ *>    --rce;  if (l < 1)                  return rce;                                                                                                        <* 
+ *>    --rce;  if (l > 4)                  return rce;                                                                                                        <* 
+ *>    /+---(default)------------------------+/                                                                                                               <* 
+ *>    for (i = 0; i < l; ++i)   t [i] = '·';                                                                                                                 <* 
+ *>    t [l] = '\0';                                                                                                                                          <* 
+ *>    if (r_label != NULL)  strcpy (r_label, t);                                                                                                             <* 
+ *>    --rce;  if (n < 0)                  return rce;                                                                                                        <* 
+ *>    /+> printf ("-----------------------------------------------------\n");            <+/                                                                 <* 
+ *>    /+> printf ("%4dn %2d[%s]   %s\n", n, l, a_spec, t);                               <+/                                                                 <* 
+ *>    /+---(set maximum)--------------------+/                                                                                                               <* 
+ *>    a = 1;                                                                                                                                                 <* 
+ *>    --rce;  for (i = l - 1; i >= 0; --i) {                                                                                                                 <* 
+ *>       switch (a_spec [i]) {                                                                                                                               <* 
+ *>       case 'l'  : p = YSTR_LOWER;                break;                                                                                                   <* 
+ *>       case 'u'  : p = YSTR_UPPER;                break;                                                                                                   <* 
+ *>       case 'A'  : p = YSTR_LOWER YSTR_UPPER;     break;                                                                                                   <* 
+ *>       case 'ê'  : p = YSTR_GREEK;                break;                                                                                                   <* 
+ *>       case '9'  : p = YSTR_NUMBER;               break;                                                                                                   <* 
+ *>       default   : return rce;                    break;                                                                                                   <* 
+ *>       }                                                                                                                                                   <* 
+ *>       m [i] = a;                                                                                                                                          <* 
+ *>       c  = strlen (p);                                                                                                                                    <* 
+ *>       a *= c;                                                                                                                                             <* 
+ *>       /+> printf ("%d) %2d  %-55.55s  %4dm  %5da\n", i, strlen (p), p, m [i], a);     <+/                                                                 <* 
+ *>    }                                                                                                                                                      <* 
+ *>    --rce;  if (n >= a)                 return rce;                                                                                                        <* 
+ *>    /+---(build hint)---------------------+/                                                                                                               <* 
+ *>    /+> printf ("%2d[%s]   %s\n", l, a_spec, t);                                       <+/                                                                 <* 
+ *>    --rce;  for (i = 0; i < l; ++i) {                                                                                                                      <* 
+ *>       switch (a_spec [i]) {                                                                                                                               <* 
+ *>       case 'l'  : p = YSTR_LOWER;                break;                                                                                                   <* 
+ *>       case 'u'  : p = YSTR_UPPER;                break;                                                                                                   <* 
+ *>       case 'A'  : p = YSTR_LOWER YSTR_UPPER;     break;                                                                                                   <* 
+ *>       case 'ê'  : p = YSTR_GREEK;                break;                                                                                                   <* 
+ *>       case '9'  : p = YSTR_NUMBER;               break;                                                                                                   <* 
+ *>       default   : return rce;                    break;                                                                                                   <* 
+ *>       }                                                                                                                                                   <* 
+ *>       c  = strlen (p);                                                                                                                                    <* 
+ *>       b  = n / m [i];                                                                                                                                     <* 
+ *>       /+> printf ("%2d[%s] %-5.5s, %dl : %4dn, %4da : %2dc, %di : %4dm %db : n = %4d\n", c, p, a_spec, l, n, a, c, i, m [i], b, n - (b * m [i]));   <+/   <* 
+ *>       if (b > c)  return rce;                                                                                                                             <* 
+ *>       t [i] = p [b];                                                                                                                                      <* 
+ *>       n -= b * m [i];                                                                                                                                     <* 
+ *>    }                                                                                                                                                      <* 
+ *>    /+---(save back)----------------------+/                                                                                                               <* 
+ *>    /+> printf ("%2d[%s]   %s\n", l, a_spec, t);                                       <+/                                                                 <* 
+ *>    if (r_label != NULL)  strcpy (r_label, t);                                                                                                             <* 
+ *>    /+---(complete)-----------------------+/                                                                                                               <* 
+ *>    return a;                                                                                                                                              <* 
+ *> }                                                                                                                                                         <*/
 
 char*
 ystrldisp                (char a_txt [LEN_HUND], char a_len, char a_out [LEN_ANY], char a_max)

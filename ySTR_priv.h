@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "2.--, simplified production"
 #define     P_VERMINOR  "2.1-, cleaning up campaign"
-#define     P_VERNUM    "2.1p"
-#define     P_VERTXT    "ySTR_format, created ystrunits (yotta to yocto) and ystrlsigs masking non-significant digits"
+#define     P_VERNUM    "2.1q"
+#define     P_VERTXT    "commented/removed all functions moved to yCONV"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -170,66 +170,66 @@ int         ystrld_chk              (char a_type, char *b_source, char *a_allowe
 
 
 
-/*===[[ ySTR_format.c ]]======================================================*/
-/*········´ ´···············units·´ ´·········································*/
-char        ystr_units              (char a_dir, char a_unit, double *b_value, char *r_pow, double *r_scale, char r_name [LEN_TERSE], char r_sci [LEN_SHORT], char r_english [LEN_LABEL]);
-char        ystrunits               (char a_unit, char *r_pow, double *r_scale, char r_name [LEN_TERSE], char r_sci [LEN_SHORT], char r_english [LEN_LABEL]);
-char        ystr2unit               (char a_unit, double *b_value);
-char        ystr4unit               (char a_unit, double *b_value);
-/*········´ ´················sigs·´ ´·········································*/
-char        ystrlsigs               (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND]);
-/*········´ ´············2support·´ ´·········································*/
-char        ystr2_defense           (char a_src [LEN_HUND] , ullong *a_ullong, double *a_double, char a_under, char a_pre, char a_greek, char *r_len, char *r_beg);
-char        ystr2_sign              (char b_src [LEN_TITLE], char *r_sign);
-/*········´ ´··············2bases·´ ´·········································*/
-char        ystr2base               (char a_src [LEN_HUND] , char a_charset [LEN_HUND], ullong *r_ullong);
-char        ystr2bin                (char a_src [LEN_HUND] , ullong *r_ullong, double *r_double);
-char        ystr2oct                (char a_src [LEN_DESC] , ullong *r_ullong, double *r_double);
-char        ystr2int                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-char        ystr2hex                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-char        ystr2mongo              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-/*········´ ´············2special·´ ´·········································*/
-char        ystr2roman              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-/*········´ ´··············2reals·´ ´·········································*/
-char        ystr2_divide            (char a_src [LEN_TITLE], char r_int [LEN_TITLE], char r_dec [LEN_TITLE], char r_exp [LEN_TITLE]);
-char        ystr2_part              (char a_part, char a_src [LEN_TITLE], llong *r_llong);
-char        ystr2float              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-char        ystr2comma              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-char        ystr2real               (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-char        ystr2sci                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);
-/*········´ ´·············2driver·´ ´·········································*/
-char        ystr2_type              (char a_src [LEN_HUND]);
-char        ystr2main               (char a_src [LEN_HUND] , char *r_type, ullong *r_ullong, double *r_double);
-char        ystr2num                (char a_src [LEN_HUND] , double *r_double);
-/*········´ ´············4support·´ ´·········································*/
-char        ystr4_defense           (char a_type, char a_greek, ullong a_ullong, double a_double, char a_fmt, char a_max, char *r_source, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);
-char        ystr4_space_open        (char a_pos, char a_insert [LEN_SHORT], char b_out [LEN_HUND], char *b_len);
-char        ystr4_space_ints        (char a_every, char a_char, char b_out [LEN_HUND]);
-char        ystr4_space_decs        (char a_every, char a_char, char b_out [LEN_HUND]);
-/*········´ ´··············4bases·´ ´·········································*/
-char        ystrl4base              (ullong a_ullong, double a_double, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char a_spacing, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND]);
-char        ystrl4bool              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        ystrl4bin               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND]);
-char        ystrl4oct               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_DESC]);
-char        ystrl4int               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        ystrl4hex               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        ystrl4mongo             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-/*········´ ´············4special·´ ´·········································*/
-char        ystrl4roman             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-/*········´ ´··············4reals·´ ´·········································*/
-char        ystr4_divide            (double a_source, char a_decs, char a_unit, char a_max, char *r_sign, llong *r_int, llong *r_dec, llong *r_exp, char r_unit [LEN_SHORT], char r_out [LEN_TITLE]);
-char        ystrl4float             (ullong a_ullong, double a_double, char a_decs, char a_fmt, char a_unit, char a_max, char r_out [LEN_TITLE]);
-char        ystrl4comma             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_unit, char a_max, char r_out [LEN_TITLE]);
-char        ystrl4sci               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        ystrl4time              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-/*········´ ´·············4driver·´ ´·········································*/
-char        ystrl4main              (ullong a_ullong, double a_double, char a_bytes, char a_fmt, char a_unit, char a_max, char r_out [LEN_TITLE]);
-char*       ystrl4quick             (double a_double, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_neg, char a_max);
-/*········´ ´·········specialized·´ ´·········································*/
-char        ystrlbit2bin            (char *a_bits, char a_blen, char a_fmt, char a_max, char r_out [LEN_TITLE]);
-char        ystrbin2bit             (char  a_src [LEN_TITLE], char *r_bits, char a_blen);
-char        ystrbin2val             (char  a_src [LEN_TITLE], double *r_val);
-/*········´ ´················DONE·´ ´·········································*/
+/*> /+===[[ ySTR_format.c ]]======================================================+/                                                                                                                           <* 
+ *> /+········´ ´···············units·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr_units              (char a_dir, char a_unit, double *b_value, char *r_pow, double *r_scale, char r_name [LEN_TERSE], char r_sci [LEN_SHORT], char r_english [LEN_LABEL]);                 <* 
+ *> char        ystrunits               (char a_unit, char *r_pow, double *r_scale, char r_name [LEN_TERSE], char r_sci [LEN_SHORT], char r_english [LEN_LABEL]);                                              <* 
+ *> char        ystr2unit               (char a_unit, double *b_value);                                                                                                                                        <* 
+ *> char        ystr4unit               (char a_unit, double *b_value);                                                                                                                                        <* 
+ *> /+········´ ´················sigs·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystrlsigs               (char a_charset [LEN_HUND], char a_dels [LEN_TERSE], char a_sigs, char a_mask, char a_max, char b_out [LEN_HUND]);                                                     <* 
+ *> /+········´ ´············2support·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr2_defense           (char a_src [LEN_HUND] , ullong *a_ullong, double *a_double, char a_under, char a_pre, char a_greek, char *r_len, char *r_beg);                                        <* 
+ *> char        ystr2_sign              (char b_src [LEN_TITLE], char *r_sign);                                                                                                                                <* 
+ *> /+········´ ´··············2bases·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr2base               (char a_src [LEN_HUND] , char a_charset [LEN_HUND], ullong *r_ullong);                                                                                                 <* 
+ *> char        ystr2bin                (char a_src [LEN_HUND] , ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> char        ystr2oct                (char a_src [LEN_DESC] , ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> char        ystr2int                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> char        ystr2hex                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> char        ystr2mongo              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> /+········´ ´············2special·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr2roman              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> /+········´ ´··············2reals·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr2_divide            (char a_src [LEN_TITLE], char r_int [LEN_TITLE], char r_dec [LEN_TITLE], char r_exp [LEN_TITLE]);                                                                      <* 
+ *> char        ystr2_part              (char a_part, char a_src [LEN_TITLE], llong *r_llong);                                                                                                                 <* 
+ *> char        ystr2float              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> char        ystr2comma              (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> char        ystr2real               (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> char        ystr2sci                (char a_src [LEN_TITLE], ullong *r_ullong, double *r_double);                                                                                                          <* 
+ *> /+········´ ´·············2driver·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr2_type              (char a_src [LEN_HUND]);                                                                                                                                               <* 
+ *> char        ystr2main               (char a_src [LEN_HUND] , char *r_type, ullong *r_ullong, double *r_double);                                                                                            <* 
+ *> char        ystr2num                (char a_src [LEN_HUND] , double *r_double);                                                                                                                            <* 
+ *> /+········´ ´············4support·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr4_defense           (char a_type, char a_greek, ullong a_ullong, double a_double, char a_fmt, char a_max, char *r_source, char r_prefix [LEN_SHORT], char r_out [LEN_TITLE]);              <* 
+ *> char        ystr4_space_open        (char a_pos, char a_insert [LEN_SHORT], char b_out [LEN_HUND], char *b_len);                                                                                           <* 
+ *> char        ystr4_space_ints        (char a_every, char a_char, char b_out [LEN_HUND]);                                                                                                                    <* 
+ *> char        ystr4_space_decs        (char a_every, char a_char, char b_out [LEN_HUND]);                                                                                                                    <* 
+ *> /+········´ ´··············4bases·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystrl4base              (ullong a_ullong, double a_double, char a_prefix [LEN_SHORT], char a_charset [LEN_HUND], char a_spacing, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND]);   <* 
+ *> char        ystrl4bool              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                        <* 
+ *> char        ystrl4bin               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_HUND]);                                                                         <* 
+ *> char        ystrl4oct               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_DESC]);                                                                         <* 
+ *> char        ystrl4int               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                        <* 
+ *> char        ystrl4hex               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                        <* 
+ *> char        ystrl4mongo             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                        <* 
+ *> /+········´ ´············4special·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystrl4roman             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                        <* 
+ *> /+········´ ´··············4reals·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystr4_divide            (double a_source, char a_decs, char a_unit, char a_max, char *r_sign, llong *r_int, llong *r_dec, llong *r_exp, char r_unit [LEN_SHORT], char r_out [LEN_TITLE]);      <* 
+ *> char        ystrl4float             (ullong a_ullong, double a_double, char a_decs, char a_fmt, char a_unit, char a_max, char r_out [LEN_TITLE]);                                                          <* 
+ *> char        ystrl4comma             (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_unit, char a_max, char r_out [LEN_TITLE]);                                                           <* 
+ *> char        ystrl4sci               (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                        <* 
+ *> char        ystrl4time              (ullong a_ullong, double a_double, char a_cnt, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                        <* 
+ *> /+········´ ´·············4driver·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystrl4main              (ullong a_ullong, double a_double, char a_bytes, char a_fmt, char a_unit, char a_max, char r_out [LEN_TITLE]);                                                         <* 
+ *> char*       ystrl4quick             (double a_double, char a_ali, char a_fmt, char a_cnt, char a_uom, char a_fil, char a_zer, char a_neg, char a_max);                                                     <* 
+ *> /+········´ ´·········specialized·´ ´·········································+/                                                                                                                           <* 
+ *> char        ystrlbit2bin            (char *a_bits, char a_blen, char a_fmt, char a_max, char r_out [LEN_TITLE]);                                                                                           <* 
+ *> char        ystrbin2bit             (char  a_src [LEN_TITLE], char *r_bits, char a_blen);                                                                                                                  <* 
+ *> char        ystrbin2val             (char  a_src [LEN_TITLE], double *r_val);                                                                                                                              <* 
+ *> /+········´ ´················DONE·´ ´·········································+/                                                                                                                           <*/
 
 
 
